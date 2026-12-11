@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Si vous utilisez cette appli ou ses données, merci de la citer ainsi."
+title: "Navires non suivis publiquement dans la ZEE du Sénégal, 2017-2026 : Centre de surveillance maritime"
+type: software
+version: 1.0.0
+date-released: 2026-12-11
+url: "https://nexuxstelar.github.io/navires-sombres-senegal/"
+repository-code: "https://github.com/NEXUXSTELAR/navires-sombres-senegal"
+authors:
+  - family-names: Diouf
+    given-names: Souleymane
+    email: "souleymane.diouf.pro@gmail.com"
+    website: "https://www.linkedin.com/in/julesdioufsouleymane"
+keywords: [Sentinel-1, AIS, Senegal, fisheries, SAR, Global Fishing Watch]
+references:
+  - type: data
+    title: "SAR vessel detections (public-global-sar-presence), 4Wings API v3"
+    authors: [{name: "Global Fishing Watch, Inc."}]
+    year: 2026
+    url: "https://globalfishingwatch.org/our-apis/"
+    notes: "Powered by Global Fishing Watch. CC BY-NC 4.0."
+  - type: data
+    title: "Copernicus Sentinel-1 data"
+    authors: [{name: "European Space Agency"}]
+    notes: "Contains modified Copernicus Sentinel data 2017-2026."

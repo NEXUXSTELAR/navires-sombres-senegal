@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centre de surveillance maritime · ZEE du Sénégal · S32</title>
+<meta name="description" content="Console de démonstration sur données réelles : 45 passages du satellite radar Sentinel-1 rejoués au-dessus des eaux du Sénégal. Pour chaque écho de navire, l'AIS correspond-il ? Environ 43 % des détections radar 2017-2026 sont sans AIS.">
+<meta property="og:title" content="Centre de surveillance maritime · ZEE du Sénégal">
+<meta property="og:description" content="Rejouez 45 passages du satellite radar Sentinel-1 et voyez quels navires ne sont pas suivis publiquement. Données réelles, 2017-2026.">
+<meta property="og:image" content="https://nexuxstelar.github.io/navires-sombres-senegal/og.png">
+<meta name="author" content="Souleymane Diouf">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#radar">Aller à l'image radar</a>
+
+<header class="bar">
+  <div class="brand">
+    <span class="kicker">S32 · démonstrateur de recherche sur données réelles</span>
+    <h1>Centre de surveillance maritime · <span>ZEE du Sénégal</span></h1>
+  </div>
+  <p class="headline">De 2017 à 2026, le radar Sentinel-1 a fait <b id="h-n">–</b> détections de navires dans les eaux du Sénégal. Pour <b class="dk" id="h-share">–</b> d'entre elles, aucun signal AIS ne correspondait : ces navires n'étaient pas suivis publiquement.</p>
+  <div class="bar-actions">
+    <button id="tour" class="btn primary" type="button">Visite guidée</button>
+    <a class="gfw" href="https://globalfishingwatch.org" target="_blank" rel="noopener">Powered by Global Fishing Watch</a>
+  </div>
+  <p class="byline">Souleymane Diouf · Projet de recherche indépendant · <a href="https://www.linkedin.com/in/julesdioufsouleymane" target="_blank" rel="noopener">LinkedIn</a></p>
+</header>
+
+<main class="console" id="console">
+
+  <section class="panel timeline" aria-label="Frise des 45 passages Sentinel-1">
+    <div class="ph">
+      <h2>Passages Sentinel-1 <span class="muted">· 45 images · 2017-2026</span></h2>
+      <div class="tl-ctrl">
+        <button id="prev" class="btn icon" type="button" aria-label="Passage précédent">◀</button>
+        <button id="play" class="btn" type="button" aria-pressed="false">▶ Rejouer les passages</button>
+        <button id="next" class="btn icon" type="button" aria-label="Passage suivant">▶</button>
+        <label class="speed">vitesse <select id="speed"><option value="1.6">lente</option><option value="1" selected>normale</option><option value=".5">rapide</option></select></label>
+      </div>
+    </div>
+    <div id="tl" class="tl"></div>
+    <p class="hint">Chaque barre est une image radar. Sa hauteur indique le nombre de navires vus par Global Fishing Watch : <span class="k ais">avec AIS</span> en bleu, <span class="k dark">sans AIS</span> en orange. Cliquez sur une barre pour ouvrir l'image.</p>
+  </section>
+
+  <section class="panel radar" id="radar" aria-label="Image radar du passage sélectionné">
+    <div class="ph">
+      <h2 id="r-title">Image radar</h2>
+      <div class="status" id="r-status" aria-live="polite"></div>
+    </div>
+    <div class="layers" role="group" aria-label="Couches affichées">
+      <label><input type="checkbox" data-l="ga" checked><span class="mk ga"></span>GFW avec AIS</label>
+      <label><input type="checkbox" data-l="gd" checked><span class="mk gd"></span>GFW sans AIS</label>
+      <label><input type="checkbox" data-l="x" checked><span class="mk x"></span>Modèle xView3</label>
+      <label><input type="checkbox" data-l="k" checked><span class="mk k"></span>Notre K-CFAR</label>
+    </div>
+    <div class="scope" id="scope">
+      <img id="r-img" alt="" width="640" height="640">
+      <svg id="r-svg" viewBox="0 0 640 640"></svg>
+      <div class="scope-meta" id="r-meta"></div>
+    </div>
+    <div class="counts" id="r-counts"></div>
+  </section>
+
+  <div class="col-r">
+  <section class="panel inspector" aria-label="Inspecteur de détection">
+    <div class="ph"><h2>Inspecteur</h2>
+      <div><button id="i-prev" class="btn icon" type="button" aria-label="Détection précédente">‹</button><button id="i-next" class="btn icon" type="button" aria-label="Détection suivante">›</button></div>
+    </div>
+    <div id="insp" class="insp" aria-live="polite"><p class="muted">Cliquez sur un écho dans l'image radar, ou utilisez ‹ ›, pour l'inspecter.</p></div>
+  </section>
+
+  <section class="panel tune" aria-label="Réglage des détecteurs">
+    <div class="ph"><h2>Réglage des détecteurs</h2><button id="t-reset" class="btn small" type="button">Réglage de l'étude</button></div>
+    <div class="tune-row">
+      <label for="t-x"><span class="mk x"></span>Seuil xView3 <span class="muted">(score de confiance)</span> <output id="o-x"></output></label>
+      <input type="range" id="t-x" min="0" max="16" step="1">
+      <div class="meters" id="m-x"></div>
+    </div>
+    <div class="tune-row">
+      <label for="t-k"><span class="mk k"></span>Seuil K-CFAR <span class="muted">(contraste du pic, dB)</span> <output id="o-k"></output></label>
+      <input type="range" id="t-k" min="0" max="17" step="1">
+      <div class="meters" id="m-k"></div>
+    </div>
+    <svg id="roc" viewBox="0 0 320 180" role="img" aria-label="Compromis entre navires sans AIS retrouvés et fausses alertes"></svg>
+    <p class="hint">Les chiffres sont recalculés sur les 45 images réelles, avec l'appariement de l'étude (affectation optimale, 1,2 km, même jour). Le cercle pointillé marque le réglage de l'étude. Une <b>fausse alerte probable</b> est un écho que GFW ne voit pas, au-delà de 50 milles, là où il y a peu de navires. <span id="gap"></span></p>
+  </section>
+
+  </div>
+
+  <div class="col-l">
+  <section class="panel map" aria-label="Carte de situation">
+    <div class="ph"><h2>Situation</h2>
+      <div class="seg" role="group" aria-label="Couche de la carte">
+        <button type="button" data-m="passes" aria-pressed="true">Passages</button>
+        <button type="button" data-m="hist" aria-pressed="false">Historique</button>
+      </div>
+    </div>
+    <div class="mapbox" id="mapbox"></div>
+    <div class="yearbar" id="yearbar" hidden>
+      <button id="y-play" class="btn icon" type="button" aria-label="Rejouer les années">▶</button>
+      <input type="range" id="year" min="2017" max="2026" step="1" value="2017" aria-label="Année">
+      <output id="o-year">2017</output>
+    </div>
+    <p class="hint" id="map-hint"></p>
+  </section>
+
+  <section class="panel stats" aria-label="Statistiques par zone">
+    <div class="ph"><h2>Statistiques par zone <span class="muted">· 2017-2026</span></h2></div>
+    <div id="stats"></div>
+    <p class="src">Part des détections radar sans AIS : corrigée des erreurs d'appariement pour les ZEE, observée pour les bandes et les distances. Trait fin : intervalle de confiance à 95 %. <a href="https://globalfishingwatch.org" target="_blank" rel="noopener">Powered by Global Fishing Watch</a>.</p>
+  </section>
+  </div>
+</main>
+
+<div class="tourbox" id="tourbox" role="dialog" aria-modal="false" aria-labelledby="tb-t" hidden>
+  <div class="tb-n" id="tb-n"></div>
+  <h3 id="tb-t"></h3>
+  <p id="tb-p"></p>
+  <div class="tb-a"><button class="btn small" id="tb-prev" type="button">Précédent</button><button class="btn small primary" id="tb-next" type="button">Suivant</button><button class="btn small" id="tb-x" type="button">Fermer</button></div>
+</div>
+
+<section class="about">
+  <div class="col">
+    <h2>Ce que montre cette console</h2>
+    <p>Le satellite radar Sentinel-1 voit les coques métalliques à travers les nuages, de jour comme de nuit. Global Fishing Watch croise chaque écho radar avec les positions AIS, la balise par laquelle un navire annonce sa position. Un écho sans AIS correspondant est un navire <b>non suivi publiquement</b>.</p>
+    <p>Pour vérifier ces détections, l'étude a relu les mêmes 45 images avec deux détecteurs indépendants : le modèle classé 1<sup>er</sup> du concours xView3 (réseau de neurones) et un détecteur statistique K-CFAR écrit pour l'étude. Chacun retrouve, le même jour, 81 % des navires sans AIS de GFW.</p>
+  </div>
+  <div class="col">
+    <h2>Ce que ces données ne disent pas</h2>
+    <ul>
+      <li><b>Sans AIS ne veut pas dire illégal.</b> L'AIS n'est pas obligatoire pour tous les navires ; il tombe en panne ; l'appariement radar-AIS se trompe parfois.</li>
+      <li><b>Les pirogues échappent en grande partie au radar.</b> À 10-20 m de résolution, les petits bateaux en bois sont rarement vus.</li>
+      <li><b>Aucun navire n'est identifié.</b> La console montre des échos anonymes ; les statistiques sont des comptages par carré et par mois.</li>
+      <li><b>Carton jaune européen (mai 2024).</b> La part sans AIS a baissé de 12 % après, mais la baisse n'est pas démontrée (IC 95 % −27 % à +7 %).</li>
+      <li><b>Démonstrateur de recherche</b>, pas un outil officiel de surveillance.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="dl"><b>Télécharger les données</b> :
+    <a href="data/detections_45_passages.csv" download>détections des 45 passages (CSV)</a> ·
+    <a href="data/compromis_detecteurs.csv" download>compromis des détecteurs (CSV)</a> ·
+    <a href="data/fenetres_validation.csv" download>45 images, comptes (CSV)</a> ·
+    <a href="data/cellules_par_annee.csv" download>carrés × année (CSV)</a> ·
+    <a href="data/zee_par_mois.csv" download>ZEE × mois (CSV)</a></div>
+  <p><b>Sources.</b> Détections radar et appariement AIS : <a href="https://globalfishingwatch.org" target="_blank" rel="noopener">Powered by Global Fishing Watch</a> (jeu <i>public-global-sar-presence</i>, API 4Wings v3, extrait le 11/12/2026). Copyright 2026, Global Fishing Watch, Inc., <a href="https://globalfishingwatch.org/our-apis/" target="_blank" rel="noopener">globalfishingwatch.org/our-apis</a>. Licence CC BY-NC 4.0 ; cette appli est non commerciale. Ce que nous en avons fait : comptage des détections avec et sans correspondance AIS par cellule de 0,1° et par mois, correction des erreurs d'appariement, analyses statistiques, et comparaison avec nos deux détecteurs sur 45 images. Aucune identité de navire n'est utilisée. Les données téléchargeables ici sont ces agrégats et ces détections anonymes, sous la même licence. Images : Copernicus Sentinel-1 (ESA), via Microsoft Planetary Computer. Effort satellite : catalogue ASF (NASA). ZEE : Flanders Marine Institute, Marine Regions v12 (CC BY 4.0). Côtes et bathymétrie : Natural Earth. Modèle xView3 : solution classée 1re du concours xView3 (licence MIT).</p>
+  <p><b>Méthode</b> : grille de 0,1°, parts corrigées des erreurs d'appariement, comparaison avec quatre ZEE voisines, validation sur 45 images radar. Article : <a href="{LIEN_ARTICLE}">lire l'article</a>.</p>
+  <p class="sign">Souleymane Diouf · Projet de recherche indépendant · <a href="https://www.linkedin.com/in/julesdioufsouleymane" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
