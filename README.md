@@ -38,6 +38,8 @@ De 2017 à 2026, le satellite radar Sentinel-1 a fait **46 927 détections de 
 
 Souleymane Diouf · Projet de recherche indépendant · souleymane.diouf.pro@gmail.com · [LinkedIn](https://www.linkedin.com/in/julesdioufsouleymane)
 
+Ce travail est un projet de recherche indépendant, réalisé à titre personnel, en dehors de tout temps de travail et de toute activité académique ou professionnelle, sans financement ni moyens d'un employeur ou d'un établissement. Il n'engage que son auteur.
+
 ## Citer
 
 Voir [`CITATION.cff`](CITATION.cff). Diouf, S. (2026). *Navires non suivis publiquement dans la ZEE du Sénégal, 2017-2026*. Projet de recherche indépendant. Appli : https://nexuxstelar.github.io/navires-sombres-senegal/
