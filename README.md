@@ -6,7 +6,7 @@ De 2017 à 2026, le satellite radar Sentinel-1 a fait **46 927 détections de 
 
 [![Console de surveillance maritime](docs/captures/bureau_1_console.png)](https://nexuxstelar.github.io/navires-sombres-senegal/)
 
-**[Ouvrir l'appli : Centre de surveillance maritime · ZEE du Sénégal](https://nexuxstelar.github.io/navires-sombres-senegal/)** · [Lire l'article]({LIEN_ARTICLE})
+**[Ouvrir l'appli : Centre de surveillance maritime · ZEE du Sénégal](https://nexuxstelar.github.io/navires-sombres-senegal/)** · Article : à paraître
 
 ## Résultats
 
